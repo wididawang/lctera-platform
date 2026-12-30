@@ -1,0 +1,11 @@
+{
+  "environment": "dev",
+  "bind": "127.0.0.1",
+  "database_name": "lctera_dev",
+  "database_configured": false,
+  "storage": "var/dev/files",
+  "backup_db": "var/dev/backup/db",
+  "backup_files": "var/dev/backup/files",
+  "logs": "var/dev/logs",
+  "synthetic_only": true
+}

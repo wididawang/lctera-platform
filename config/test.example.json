@@ -1,0 +1,11 @@
+{
+  "environment": "test",
+  "bind": "127.0.0.1",
+  "database_name": "lctera_test",
+  "database_configured": false,
+  "storage": "var/test/files",
+  "backup_db": "var/test/backup/db",
+  "backup_files": "var/test/backup/files",
+  "logs": "var/test/logs",
+  "synthetic_only": true
+}

@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>LCTERA P1 本地检查</title>
+<h1>LCTERA P1 本地检查</h1><output id="state">核对中</output>
+<script>
+(async () => {
+  const api = await fetch('/probe/health',{cache:'no-store'});
+  const value = await api.json();
+  document.getElementById('state').textContent =
+    api.ok && value.testOnly === true && value.ready === true ? '本机测试服务可用' : '未就绪';
+})().catch(() => {document.getElementById('state').textContent='未就绪'});
+</script></html>

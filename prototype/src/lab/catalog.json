@@ -1,0 +1,149 @@
+[
+  {
+    "code": "50",
+    "model": "50T-NL",
+    "label": "逆流主总装",
+    "note": "上部收水填料，下部布置换热管，另有水箱和泵组。",
+    "schemes": [],
+    "fans": 2,
+    "scriptSha256": "06a733cf6b8de602d3c40b6bb5b4385f1acbc3846625dd8aa222132899c675a8",
+    "assetSha256": "29a0a22cde08e7d319f53ec195344b84b265dc6b0241d0e61fb1a9e6f89421fe"
+  },
+  {
+    "code": "100",
+    "model": "100T-HL",
+    "label": "横流塔",
+    "note": "两组独立叶片围绕各自的风机轴旋转。",
+    "schemes": [],
+    "fans": 2,
+    "scriptSha256": "43c9b52ce3d088d2abc8c66ea6c49f667aae513b70e4f3ffcca020350995dc54",
+    "assetSha256": "08083bff8a9b2d3cd4b3a1bff28e4bf5b6c217491b2c0d60495ae9d13b406032"
+  },
+  {
+    "code": "150",
+    "model": "150T",
+    "label": "150THL",
+    "note": "风机和喷淋管按总装方向调正。图中未单列喷头，落水点沿管线示意。",
+    "schemes": [],
+    "fans": 3,
+    "scriptSha256": "568d6cd2cb37103e3a1453998d2d873e9b27d5597837c67675e0edfe25001990",
+    "assetSha256": "b0d91f5cb24f14e611e54534a4d8bab527302ae8858e6de5d399a60589316431"
+  },
+  {
+    "code": "200",
+    "model": "200T",
+    "label": "200z 总图",
+    "note": "从一体风机网格中分离转动部分。图中未单列喷头，落水点沿管线示意。",
+    "schemes": [],
+    "fans": 3,
+    "scriptSha256": "7c9ecffa3ea59241130fea4e4391f85ccc01c009a5ed2e8b94dfdb055f3507c4",
+    "assetSha256": "ee1c14a4eb48bc1c16976a093e40e064c2288fa8f313ab40da2d7a81a92420ed"
+  },
+  {
+    "code": "250hl",
+    "model": "250T-HL",
+    "label": "HL 目录版",
+    "note": "默认显示 HL 管束，另可切换 B 型和两者叠加。此版包含 62 个喷头。",
+    "schemes": [
+      "HL 型",
+      "B 型"
+    ],
+    "fans": 3,
+    "scriptSha256": "427ad0633998d3abb38f416275ea35f208b0af3d6547cf905c3de13a3f8b350a",
+    "assetSha256": "f96917a0a066a6a1c5bfc43a054d87257d6153ec07e9d9b93215fe933b1159b0"
+  },
+  {
+    "code": "300",
+    "model": "300T-HL",
+    "label": "缺吊装板 × 4",
+    "note": "上箱缺少一种吊装板引用，影响 4 处，未补造。总装含重叠管束，默认单看 300T-HL，可切换 CK 和 22 管径方案。",
+    "schemes": [
+      "300T-HL",
+      "CK",
+      "22 管径"
+    ],
+    "fans": 4,
+    "scriptSha256": "eb22a0e2f02501412ef10949ff154752e24f1e62c25de01a23b97259916b4df6",
+    "assetSha256": "57b09260e9388c2a63e8f49a8873597d94d7f2e377713b6dd15097a2948fc784"
+  },
+  {
+    "code": "350",
+    "model": "350T-HL",
+    "label": "含辅机",
+    "note": "含辅机和多套管束。默认显示位置一，位置二的部分管束低于底板。保留装配坐标供核对。",
+    "schemes": [
+      "350T · 位置一",
+      "CK",
+      "350T · 位置二"
+    ],
+    "fans": 4,
+    "scriptSha256": "4c12832394babbd29b8896395f4f63bbee5e5d0a12fa5e25c1591451da72d0e3",
+    "assetSha256": "0b8f8a0a9d48957de80362fd6f706f779b6e61b3e05c17bb2de92239f76e5594"
+  },
+  {
+    "code": "400",
+    "model": "400T-HL",
+    "label": "07-16 版",
+    "note": "2026-07-16 版主总装，需与组合版单机区分。",
+    "schemes": [],
+    "fans": 4,
+    "scriptSha256": "4f86a9e58214da34c2ce5aef3a5059c0c045957e0036d3d76b4a354459013ffc",
+    "assetSha256": "15219caec0f69325427d47723047a17b857c993d09b0e992bb55688de5ff34c7"
+  },
+  {
+    "code": "400unit",
+    "model": "400T-HL",
+    "label": "组合版单机",
+    "note": "从组合版目录提取，单机有 4 台风机。",
+    "schemes": [],
+    "fans": 4,
+    "scriptSha256": "70f8e874cfa94e37e79a1e12b25c570bd56ff37aa96b312b941e4dd842d36cc5",
+    "assetSha256": "65a52ae6a29e7ec63d1ea2104479792c84695dafe6e1f9d5fe4277c4d7bc52d7"
+  },
+  {
+    "code": "450",
+    "model": "450T",
+    "label": "主总装",
+    "note": "原装配含两套重叠管束，可分别查看 HL 与 CK，也可叠加核对。",
+    "schemes": [
+      "HL",
+      "CK"
+    ],
+    "fans": 4,
+    "scriptSha256": "704737c0d51c4836c15f8ee0b649963ff688086e8e698ae6dd9cb2c02190b946",
+    "assetSha256": "272aab78e75127a02b96b7d1f20bfe934f2dd9eb723af2185a2df1e257b47e94"
+  },
+  {
+    "code": "500",
+    "model": "500T 国内",
+    "label": "国内版",
+    "note": "来自 6 组冷却器目录，保留双侧布置与原装配角度。",
+    "schemes": [],
+    "fans": 4,
+    "scriptSha256": "f0b7cf27d8740591b9fbe7e7f95c238807dd89c4df404ff2bed1f6e4f1d3922a",
+    "assetSha256": "5f1ba5fe501c07ff3671d9bbec2dbd3759b4ab8c9dcae3cdbf46995cdfa2af2d"
+  },
+  {
+    "code": "600",
+    "model": "600T DN125",
+    "label": "6 组冷却器",
+    "note": "主总装含爬梯和围栏。",
+    "schemes": [],
+    "fans": 4,
+    "scriptSha256": "60f2e0d83159c56aef48e8296b608c9512481a6dcd483680848c36a2b526374c",
+    "assetSha256": "ced1ed10c44a21365c3b5db35558a1b10c19a006b953a2e5682c20ebff0c0488"
+  },
+  {
+    "code": "800",
+    "model": "800T 卧式泵",
+    "label": "卧式泵版",
+    "note": "默认显示双侧 DZ 管束。另一选项仅切换有重叠的那一侧，对侧保留 DZ。",
+    "schemes": [
+      "DZ 双侧",
+      "双排管＋对侧 DZ"
+    ],
+    "fans": 5,
+    "scriptSha256": "41783091fed133fffc0bce4e2c3b5609cd445bc674b729e30ddde2895567fd3d",
+    "assetSha256": "1558451be7c4ef4670f60fde08bdc548789763b7994be6343a8053ddeca7921d"
+  }
+]
