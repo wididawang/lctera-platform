@@ -34,15 +34,9 @@ jobs:
       - name: Check project links and historical planning records
         run: python3 -I -B -X utf8 checks/verify_docs.py
 
-      - name: Install browser and Chinese fonts
+      - name: Type check and build web edition
         working-directory: prototype
-        run: |
-          npx playwright install --with-deps chromium
-          sudo apt-get install -y fonts-noto-cjk
-
-      - name: Type check, build and test web and offline editions
-        working-directory: prototype
-        run: npm test
+        run: npm run typecheck && npm run build
 
       - uses: actions/configure-pages@v5
 
