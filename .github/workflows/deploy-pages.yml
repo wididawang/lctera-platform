@@ -29,7 +29,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: prototype
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Check project links and historical planning records
         run: python3 -I -B -X utf8 checks/verify_docs.py
