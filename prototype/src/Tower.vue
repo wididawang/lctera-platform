@@ -15,7 +15,11 @@ const dialog = ref<HTMLDialogElement>()
 const large = ref(false)
 const status = ref<'loading'|'ready'|'error'>('loading')
 const available = ref(new Set<string>())
+const emit=defineEmits<{find:[keyword:string]}>()
 const picked = ref('')
+const keyword = ref('')
+// Text search only. Groups are not verified BOM identities.
+const terms:Record<string,string>={fan:'风机',spray:'喷淋',coil:'盘管',fill:'填料',pump:'水泵',body:'箱',basin:'水箱'}
 const home = {yaw:.585, pitch:.465, zoom:1, panX:0, panY:0}
 const view = reactive<View>({...home, scheme:selection.value.scheme, spread:selection.value.exploded?100:0, group:''})
 let viewer: ReturnType<typeof mountViewer> | undefined
@@ -125,6 +129,7 @@ function release(e:PointerEvent) {
   if (!pointers.delete(e.pointerId) || moved || !stage.value) return
   const box = stage.value.getBoundingClientRect()
   const part = viewer?.pick([e.clientX-box.left,e.clientY-box.top])
+  keyword.value = part ? terms[part.group]||part.name : ''
   picked.value = part ? systems[part.group] + ' · ' + part.name : ''
 }
 function keys(e:KeyboardEvent) {
@@ -170,7 +175,11 @@ function keys(e:KeyboardEvent) {
      <button class="square" aria-label="缩小模型" title="缩小模型" @click="zoom(.8)" :disabled="view.zoom<=.55"><Minus/></button>
      <button class="square" aria-label="重置视角" title="重置视角" @click="reset"><RotateCcw/></button>
     </div>
-    <button v-if="picked" class="pick" title="清除零件选择" @click="clearPick"><span>{{picked}}</span><X/></button>
+    <div v-if="picked" class="pick">
+      <span>{{picked}}</span>
+      <button class="find" title="按关键词搜索当前配置的物料，不代表工程匹配" @click="emit('find',keyword)">搜物料</button>
+      <button title="清除零件选择" aria-label="清除零件选择" @click="clearPick"><X/></button>
+    </div>
    </div>
 
    <div class="modelFoot">
@@ -250,7 +259,9 @@ function keys(e:KeyboardEvent) {
 .camera {position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;gap:5px}
 .pick,.loadMessage {position:absolute;left:50%;transform:translateX(-50%);border-radius:6px;color:#defbf7;background:#0b2435ed}
 .pick {max-width:86%;bottom:4px;font-size:12px;padding:6px 9px;border:1px solid #519689}
-.pick span {overflow:hidden;text-overflow:ellipsis}
+.pick span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick button{padding:3px 5px;color:white}
+.pick .find{margin-left:6px;color:#79f4d9;border-left:1px solid #64808c;padding-left:9px}
 .pick svg {width:14px;height:14px}
 .pick:active:not(:disabled) {transform:translate(-50%,1px)}
 .loadMessage {top:44%;padding:9px 13px;font-size:13px;white-space:nowrap}

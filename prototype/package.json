@@ -7,16 +7,20 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "typecheck": "vue-tsc --noEmit",
     "build": "vite build",
+    "fixtures": "node tests/fixtures.cjs",
+    "test": "vue-tsc --noEmit && vite build && node tests/review.cjs",
     "offline": "node tools/offline.mjs",
     "preview": "vite preview --host 127.0.0.1 --strictPort"
   },
   "dependencies": {
+    "fflate": "0.8.4",
     "lucide-vue-next": "0.544.0",
     "read-excel-file": "9.3.33",
     "vue": "3.5.22"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.0.1",
+    "playwright": "1.62.1",
     "typescript": "5.9.3",
     "vite": "7.2.2",
     "vue-tsc": "3.1.3"

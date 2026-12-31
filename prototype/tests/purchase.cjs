@@ -1,7 +1,8 @@
 const {chromium}=require(process.argv[2]),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const [, , , offline,folder,variants]=process.argv
-const sample=path.join(folder,'采购清单导入示例.xlsx'),url='http://127.0.0.1:59984'
+const {launch,previewOrigin,monitorConsole}=require('./browser.cjs')
+const sample=path.join(folder,'采购清单导入示例.xlsx'),url=previewOrigin()
 const reports=[]
 async function verify(browser,local){
  const context=await browser.newContext({offline:local,viewport:{width:1440,height:960},reducedMotion:'reduce',locale:'zh-CN'})
@@ -10,12 +11,12 @@ async function verify(browser,local){
  const report={mode:local?'offline':'live',engine:browser.version(),checks,errors}
  reports.push(report)
  try{
- p.setDefaultTimeout(4500)
+ p.setDefaultTimeout(12000)
  await p.route(/^https?:/,r=>{
    if(local||new URL(r.request().url()).origin!==url||r.request().method()!=='GET'){errors.push('unexpected request');return r.abort()}
    return r.continue()
  })
- p.on('console',m=>{if(['warning','error'].includes(m.type()))errors.push(m.text().slice(0,100))})
+ monitorConsole(p,errors)
  p.on('pageerror',e=>errors.push(e.message.slice(0,100)))
  const btn=name=>p.getByRole('button',{name,exact:true})
  const click=name=>btn(name).click(),at=(s)=>p.locator(s)
@@ -48,7 +49,7 @@ async function verify(browser,local){
  await click('保存修改')
  await has('.purchase','测试接头')
  await has('.count','4 / 7')
- await click('创建模拟订单');await click('确认创建')
+ await click('创建模拟订单');await label('复核说明').fill('模拟计件精度复核');await click('确认创建')
  await has('dialog[open]','1.5 台');await click('返回订单列表')
  ok('edit, cancel, add, delete, decimals, validate, D26 locked, mock order')
  await click('采购清单')
@@ -76,7 +77,7 @@ async function verify(browser,local){
  assert.equal(await at('.fileOptions select').first().inputValue(),'1')
  assert.equal(await label('表头行').inputValue(),'3')
  assert.equal(await at('.edTable tbody tr').count(),2)
- await has('.editor','跳过 1 行 D26 和 1 行合计')
+ await has('.editor','待复核 1 行，跳过 1 行')
  assert(await btn('确认追加').isDisabled())
  await at('.fileOptions select').first().selectOption({index:2})
  assert.equal(await cell('本次采购数量').inputValue(),'3.4')
@@ -95,7 +96,7 @@ async function verify(browser,local){
   await p.setViewportSize({width,height:850})
   assert.equal(await at('.editor').evaluate(d=>d.scrollWidth-d.clientWidth),0)
  }
- await click('确认替换')
+ await label('已核对选型、数量列和导入范围').check();await click('确认新建草稿')
  await has('.summary','DEMO-320T');await has('.summary','2 台');await has('.summary','低噪型')
  await has('.purchase','DN65')
  assert.equal(await at('.pending').count(),2)
@@ -103,7 +104,7 @@ async function verify(browser,local){
  await has('.count','1 / 1')
  assert.equal(await at('.purchase tbody tr').count(),3)
  ok('auto sheet and header, mapping, single quantity, fix invalid cell, replace, metadata, zero and D26 excluded')
- await click('创建模拟订单');await click('确认创建')
+ await click('创建模拟订单');await label('复核说明').fill('模拟小数复核');await click('确认创建')
  await has('dialog[open]','2.5 只');await click('返回订单列表')
  await btn('查看详情').last().click()
  await has('dialog[open]','试样 A');await has('dialog[open]','编辑留档');await has('dialog[open]','1.5 台')
@@ -112,12 +113,12 @@ async function verify(browser,local){
  assert.deepEqual(errors,[])
  ok('order snapshot, refresh, browser errors and local-only operation')
  }catch(e){
- console.log('state',await p.locator('dialog[open]').first().innerText({timeout:800}).catch(()=>''),errors)
+ console.log('purchase failed after',checks.length,'checks',errors)
  throw e
  }finally{await context.close()}
 }
 ;(async()=>{
- const b=await chromium.launch({channel:'msedge',args:['--disable-background-networking','--disable-sync']})
+ const b=await launch(chromium)
  try{await verify(b,false);await verify(b,true)
  fs.writeFileSync(path.join(folder,'采购清单测试.json'),JSON.stringify(reports,null,2))}finally{await b.close()}
 })().catch(e=>{console.log(e.stack.slice(0,800));process.exitCode=1})

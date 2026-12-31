@@ -9,7 +9,8 @@ const {createHash} = require('node:crypto')
 const catalog = require('../src/lab/catalog.json')
 const offline = process.argv[3]
 const output = process.argv[4]
-const origin = 'http://127.0.0.1:59984'
+const {launch,previewOrigin,monitorConsole}=require('./browser.cjs')
+const origin = previewOrigin()
 const reports = []
 const hash = buf => createHash('sha256').update(buf).digest('hex')
 
@@ -38,7 +39,7 @@ async function verify(browser, mode) {
       return route.continue()
     })
     p.on('pageerror',e=>errors.push(e.message.slice(0,100)))
-    p.on('console',m=>{ if (['warning','error'].includes(m.type())) errors.push(m.text().slice(0,100)) })
+    monitorConsole(p,errors)
     p.on('response',r=>{if (r.status()>=400) errors.push('HTTP '+r.status())})
     const button = name=>p.getByRole('button',{name,exact:true})
     const click = name=>button(name).click()
@@ -117,7 +118,7 @@ async function verify(browser, mode) {
     const [x,y] = base.sample
     await stage.click({position:{x:bounds.width*x,y:bounds.height*y}})
     await p.locator('.pick').waitFor()
-    await p.locator('.pick').click()
+    await click('清除零件选择')
     await p.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.5)
     await p.mouse.down()
     await p.mouse.move(bounds.x+bounds.width*.75,bounds.y+bounds.height*.42,{steps:4})
@@ -159,7 +160,7 @@ async function verify(browser, mode) {
     }
     checks.push('picking, drag, zoom, reset, 7 groups, tube banks, 42% slider, enlarged view and Escape')
     await click('总装')
-    await click('生成采购清单')
+    await click('打开采购清单')
     await click('全选')
     assert.equal(await p.locator('tbody input:checked').count(),7)
     assert.equal(await p.locator('.pending').count(),2)
@@ -168,7 +169,7 @@ async function verify(browser, mode) {
     await select.selectOption('400unit')
     await pixels()
     assert.equal(await p.locator('#tower').inputValue(),'KBL-250T')
-    await click('生成采购清单')
+    await click('打开采购清单')
     assert.equal(await p.locator('tbody input:checked').count(),7)
     await click('创建模拟订单');await click('确认创建');await click('返回订单列表')
     await click('查看详情')
@@ -208,7 +209,7 @@ async function verify(browser, mode) {
   } finally { await context.close() }
 }
 ;(async()=>{
-  const browser = await chromium.launch({channel:'msedge',headless:true,args:['--disable-background-networking','--disable-sync']})
+  const browser = await launch(chromium)
   try {
     for(const mode of process.argv[5]?.split(',') || ['live','offline','canvas']) await verify(browser,mode)
     if (output) fs.writeFileSync(path.join(output,'三维浏览器测试.json'),JSON.stringify(reports,null,2))

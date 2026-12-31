@@ -11,18 +11,38 @@ const aliases=[
   ['说明','备注信息','附注','其他说明','描述','备注说明','note','notes','remark','remarks','comment']
 ]
 const key=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[\s/\\,、:_.*\-【】\[\]]/g,'')
-export function mapColumns(row:string[]){
+export function candidates(row:string[]){
   const labels=row.map(key)
   return fields.map((name,i)=>{
-    for(const alias of [name,...aliases[i]]) {
-      const at=labels.indexOf(key(alias))
-      if(at>=0)return at
-    }
-    return -1
+    const names=new Set([name,...aliases[i]].map(key))
+    return labels.flatMap((v,j)=>names.has(v)?[j]:[])
   })
 }
+export function mapColumns(row:string[]){
+  return candidates(row).map(a=>a.length===1?a[0]:-1)
+}
+// D26 is a cell reference in sample A. Never classify by row number or free text.
 export function isD26(cells:string[]){
-  return cells.some(s=>/(^|[^a-z0-9])d[\s_\-]*26(?![a-z0-9])/i.test(s.normalize('NFKC')))
+  const name=(cells[0]||'').normalize('NFKC').toLowerCase().replace(/[\s_()\-]/g,'')
+  const spec=key(cells[1]||'')
+  return /^(辅机d26|d26辅机|d26)$/.test(name) ||
+    (name==='辅机'&&(!spec||/暂定|待定|未定|待确认|^d26$/.test(spec)))
+}
+export function review(cells:Material){
+  if(!canOrder(cells))return ''
+  const need=amount(cells[3]),buy=amount(cells[4]),notes:string[]=[]
+  if(/^(台|只|个|件|套|张|支|片|根|组)$/.test(cells[2].trim())&&
+    (!Number.isInteger(need)||!Number.isInteger(buy)))notes.push('计件数量含小数')
+  if(buy>need)notes.push('超需求 '+Number((buy-need).toPrecision(12))+' '+cells[2])
+  return notes.join(' · ')
+}
+export function mismatch(current:string[],incoming:string[]){
+  const labels=['塔型','台数','配置']
+  return incoming.flatMap((v,i)=>{
+    const same=v===current[i]||(i===1&&Number(v)===Number(current[i]))||
+      (i===2&&v===current[i].split(' · ')[1])
+    return !v||same?[]:[labels[i]+'由「'+current[i]+'」改为「'+v+'」']
+  })
 }
 export function amount(s:string){
   const v=s.trim().normalize('NFKC')
@@ -38,7 +58,7 @@ export function issue(cells:Material){
   return ''
 }
 export function canOrder(row:Material){return !issue(row)&&amount(row[4])>0}
-export type Line={source:number,cells:Material}
+export type Line={source:number,cells:Material,origin?:string}
 export type Sheet={name:string,grid:string[][],header:number,score:number}
 export async function workbook(file:File){
   if(!/\.xlsx$/i.test(file.name))throw Error('请将文件另存为 .xlsx 格式后重试。')
@@ -48,7 +68,7 @@ export async function workbook(file:File){
     const grid=data.map(row=>row.map(c=>c==null?'':c instanceof Date?c.toISOString().slice(0,10):String(c).trim()))
     let header=0,score=0
     grid.forEach((row,i)=>{
-      const cols=mapColumns(row)
+      const cols=candidates(row).map(a=>a[0]??-1)
       const n=cols.filter(c=>c>=0).length+(cols[0]>=0?3:0)+(cols[3]>=0||cols[4]>=0?3:0)
       if(n>score){header=i;score=n}
     })
@@ -73,17 +93,20 @@ export function metadata(grid:string[][],header:number){
 
 export function materialize(grid:string[][],header:number,map:number[]){
   const lines:Line[]=[]
-  let protectedRows=0,summary=0
+  const held:string[]=[],skipped:string[]=[]
   grid.forEach((row,i)=>{
     if(i<=header||!row.some(Boolean))return
-    if(isD26(row)){protectedRows++;return}
     const cells=map.map(j=>row[j]??'')
-    if(!cells.some(Boolean))return
+    if(!cells.some(Boolean)){skipped.push('第 '+(i+1)+' 行 · 映射列均为空');return}
+    if(isD26(cells)){
+      held.push('第 '+(i+1)+' 行 · '+cells.slice(0,2).filter(Boolean).join(' / ')+' · 疑似待定辅机')
+      return
+    }
     if(row.slice(0,4).some(s=>/^(总计|合计|小计|总合计|合共|subtotal|total)[:：]?$/i.test(s))||
-      (mapColumns(row)[0]>=0&&mapColumns(row).filter(c=>c>=0).length>=3)){summary++;return}
+      (mapColumns(row)[0]>=0&&mapColumns(row).filter(c=>c>=0).length>=3)){skipped.push('第 '+(i+1)+' 行 · 合计或重复表头');return}
     if(map[3]<0)cells[3]=cells[4]
     if(map[4]<0)cells[4]=cells[3]
     lines.push({source:i+1,cells})
   })
-  return {lines,protectedRows,summary}
+  return {lines,held,skipped}
 }
