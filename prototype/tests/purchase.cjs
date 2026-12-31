@@ -108,8 +108,8 @@ async function verify(browser,local){
  await has('dialog[open]','2.5 只');await click('返回订单列表')
  await btn('查看详情').last().click()
  await has('dialog[open]','试样 A');await has('dialog[open]','编辑留档');await has('dialog[open]','1.5 台')
- await click('关闭');await p.reload({waitUntil:'domcontentloaded'})
- await click('采购清单');assert.equal(await at('.purchase tbody tr').count(),8)
+ await click('关闭');await p.reload({waitUntil:'load'})
+ await btn('采购清单').click({timeout:30000});assert.equal(await at('.purchase tbody tr').count(),8)
  assert.deepEqual(errors,[])
  ok('order snapshot, refresh, browser errors and local-only operation')
  }catch(e){
