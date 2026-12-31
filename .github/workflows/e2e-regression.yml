@@ -1,0 +1,42 @@
+name: E2E regression
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+
+      - name: Install dependencies
+        working-directory: prototype
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Playwright Chromium and Chinese fonts
+        working-directory: prototype
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Type check, build and full regression (web + offline)
+        working-directory: prototype
+        run: npm test
+        env:
+          LCTERA_BROWSER: chromium
