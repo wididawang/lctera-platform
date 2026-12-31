@@ -17,6 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -30,19 +31,24 @@ jobs:
         working-directory: prototype
         run: npm ci
 
-      - name: Type check
-        working-directory: prototype
-        run: npm run typecheck
+      - name: Check project links and historical planning records
+        run: python3 -I -B -X utf8 checks/verify_docs.py
 
-      - name: Build static site
+      - name: Install browser and Chinese fonts
         working-directory: prototype
-        run: npx vite build --outDir dist --emptyOutDir
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Type check, build and test web and offline editions
+        working-directory: prototype
+        run: npm test
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: prototype/dist
+          path: var/r02/ui-dist
 
   deploy:
     needs: build
