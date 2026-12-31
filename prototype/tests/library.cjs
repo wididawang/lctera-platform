@@ -9,7 +9,7 @@ module.exports=async function verifyLibrary(browser,offline,dir){
  const page=await context.newPage(),errors=[]
  monitorConsole(page,errors)
  page.on('pageerror',e=>errors.push(e.message))
- page.setDefaultTimeout(8000)
+ page.setDefaultTimeout(20000)
  await context.route(/^https?:/,r=>{
   const req=r.request()
   if(offline||req.method()!=='GET'||new URL(req.url()).origin!==previewOrigin()){

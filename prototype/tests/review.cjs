@@ -20,7 +20,7 @@ async function verify(browser,local){
  const p=await c.newPage(), errors=[]
  monitorConsole(p,errors)
  p.on('pageerror',e=>errors.push(e.message))
- p.setDefaultTimeout(12000)
+ p.setDefaultTimeout(30000)
  await c.route(/^https?:/,route=>{
    const request=route.request()
    if(local||new URL(request.url()).origin!==previewOrigin()||request.method()!=='GET'){

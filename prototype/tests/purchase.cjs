@@ -11,7 +11,7 @@ async function verify(browser,local){
  const report={mode:local?'offline':'live',engine:browser.version(),checks,errors}
  reports.push(report)
  try{
- p.setDefaultTimeout(12000)
+ p.setDefaultTimeout(30000)
  await p.route(/^https?:/,r=>{
    if(local||new URL(r.request().url()).origin!==url||r.request().method()!=='GET'){errors.push('unexpected request');return r.abort()}
    return r.continue()

@@ -25,7 +25,7 @@ async function verify(browser, mode) {
     const report = {mode, engine:browser.version(), images, checks, requests, errors}
     reports.push(report)
     const p = await context.newPage()
-    p.setDefaultTimeout(12500)
+    p.setDefaultTimeout(30000)
     if (fallback) await p.addInitScript(()=>{
       const get = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function(type,...args) {

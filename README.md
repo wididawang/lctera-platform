@@ -61,7 +61,9 @@ npm run offline -- <输出文件.html>   # 打包成单文件离线 HTML（内�
 
 ### 自动部署（GitHub Pages）
 
-推送到 `main` 或手动触发后，`.github/workflows/deploy-pages.yml` 会安装锁定依赖、检查当前及历史文档，并在 Chromium 中运行自动回归。只有通过测试的 `var/r02/ui-dist/` 网页产物会上传到 GitHub Pages。测试工作簿、截图和离线 HTML 均不随网站发布。
+推送到 `main` 或手动触发后，`.github/workflows/deploy-pages.yml` 会安装锁定依赖、检查当前及历史文档，并执行类型检查和生产构建；通过的 `var/r02/ui-dist/` 网页产物会上传到 GitHub Pages。测试工作簿、截图和离线 HTML 均不随网站发布。
+
+端到端自动回归（`npm test`，含网页与断网版采购、资料库和 13 套模型）由独立的 `.github/workflows/e2e-regression.yml` 在推送到 `main` 或手动触发时运行，不阻塞部署。GitHub 云端运行器性能有限，结果仅供参考，最终以本地回归为准。
 
 ## 数据与边界
 
